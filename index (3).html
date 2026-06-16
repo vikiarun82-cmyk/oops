@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OOPS Study Tracker — Kunal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css"/>
+<style>
+:root {
+  --bg:#f5f4f0;--surface:#fff;--surface2:#eeede8;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.16);
+  --text:#1a1a18;--text2:#6b6b67;--text3:#aeada8;
+  --learn:#185fa5;--learn-bg:#e6f1fb;--learn-dark:#0c447c;
+  --revise:#0f6e56;--revise-bg:#e1f5ee;--revise-dark:#085041;
+  --revisit:#854f0b;--revisit-bg:#faeeda;--revisit-dark:#633806;
+  --teach:#993556;--teach-bg:#fbeaf0;--teach-dark:#72243e;
+  --accent:#4f46e5;--accent-bg:#eeedfe;--accent-text:#3c3489;
+  --radius:10px;--radius-lg:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--surface:#242422;--surface2:#2c2c2a;
+    --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.15);
+    --text:#f0efe8;--text2:#a8a89f;--text3:#6b6b67;
+    --learn:#85b7eb;--learn-bg:#042c53;--learn-dark:#b5d4f4;
+    --revise:#5dcaa5;--revise-bg:#04342c;--revise-dark:#9fe1cb;
+    --revisit:#ef9f27;--revisit-bg:#412402;--revisit-dark:#fac775;
+    --teach:#ed93b1;--teach-bg:#4b1528;--teach-dark:#f4c0d1;
+    --accent-bg:#26215c;--accent-text:#ceccf6;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;}
+.topbar{background:var(--surface);border-bottom:.5px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:14px;height:56px;position:sticky;top:0;z-index:20;}
+.logo-icon{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;}
+.logo-name{font-weight:700;font-size:15px;margin-left:9px;}
+.logo-sub{font-size:12px;color:var(--text2);}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.overall-pct{font-size:13px;font-weight:600;color:var(--text2);}
+.progress-ring{position:relative;width:36px;height:36px;}
+.progress-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--surface2);stroke-width:3;}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .4s;}
+.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--accent);}
+.app{display:flex;min-height:calc(100vh - 56px);}
+.sidebar{width:220px;background:var(--surface);border-right:.5px solid var(--border);padding:1rem 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;flex-shrink:0;}
+.main{flex:1;padding:1.5rem;overflow:auto;}
+.sid-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:0 1rem 6px;}
+.sid-item{display:flex;align-items:center;gap:9px;padding:8px 1rem;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;border:none;background:none;width:100%;text-align:left;}
+.sid-item:hover{background:var(--surface2);color:var(--text);}
+.sid-item.active{background:var(--accent-bg);color:var(--accent-text);font-weight:600;}
+.sid-bar{width:3px;height:24px;border-radius:2px;background:transparent;flex-shrink:0;}
+.sid-item.active .sid-bar{background:var(--accent);}
+.sid-progress{margin-left:auto;font-size:11px;font-weight:600;color:var(--text3);}
+.sid-item.active .sid-progress{color:var(--accent);}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:1.5rem;}
+.lecture-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.2rem;cursor:pointer;transition:all .15s;}
+.lecture-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.lc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.lc-num{width:32px;height:32px;border-radius:8px;background:var(--accent-bg);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.lc-title{font-size:14px;font-weight:600;flex:1;}
+.lc-pct{font-size:12px;font-weight:700;color:var(--text2);}
+.stage-bars{display:flex;gap:4px;margin-top:8px;}
+.stage-bar-wrap{flex:1;display:flex;flex-direction:column;gap:3px;}
+.stage-name{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.stage-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.stage-fill{height:100%;border-radius:3px;transition:width .35s;}
+.fill-learn{background:var(--learn);}
+.fill-revise{background:var(--revise);}
+.fill-revisit{background:var(--revisit);}
+.fill-teach{background:var(--teach);}
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.back-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border:.5px solid var(--border2);border-radius:8px;background:none;color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit;}
+.back-btn:hover{background:var(--surface);color:var(--text);}
+.detail-title{font-size:20px;font-weight:700;}
+.detail-sub{font-size:13px;color:var(--text2);margin-top:2px;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem;}
+.stat-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem;text-align:center;}
+.stat-num{font-size:22px;font-weight:700;}
+.stat-label{font-size:12px;color:var(--text2);margin-top:2px;}
+.stat-learn{color:var(--learn);}
+.stat-revise{color:var(--revise);}
+.stat-revisit{color:var(--revisit);}
+.stat-teach{color:var(--teach);}
+.mark-all-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.mark-btn{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:.5px solid transparent;transition:all .15s;font-family:inherit;}
+.mark-btn.learn{background:var(--learn-bg);color:var(--learn-dark);}
+.mark-btn.revise{background:var(--revise-bg);color:var(--revise-dark);}
+.mark-btn.revisit{background:var(--revisit-bg);color:var(--revisit-dark);}
+.mark-btn.teach{background:var(--teach-bg);color:var(--teach-dark);}
+.mark-btn:hover{filter:brightness(.9);}
+.topics-table{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.topics-table-head{display:grid;grid-template-columns:1fr 90px 90px 90px 90px;padding:10px 1rem;border-bottom:.5px solid var(--border);background:var(--surface2);}
+.th{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;text-align:center;}
+.th:first-child{text-align:left;}
+.topic-row{display:grid;grid-template-columns:1fr 90px 90px 90px 90px;padding:11px 1rem;border-bottom:.5px solid var(--border);align-items:center;transition:background .1s;}
+.topic-row:last-child{border-bottom:none;}
+.topic-row:hover{background:var(--surface2);}
+.topic-name{font-size:14px;color:var(--text);}
+.stage-cell{display:flex;align-items:center;justify-content:center;}
+.check-box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;user-select:none;}
+.check-box:hover{border-color:var(--accent);}
+.check-box.checked-learn{background:var(--learn);border-color:var(--learn);color:#fff;}
+.check-box.checked-revise{background:var(--revise);border-color:var(--revise);color:#fff;}
+.check-box.checked-revisit{background:var(--revisit);border-color:var(--revisit);color:#fff;}
+.check-box.checked-teach{background:var(--teach);border-color:var(--teach);color:#fff;}
+@media(max-width:640px){
+  .sidebar{display:none;}
+  .main{padding:1rem;}
+  .topics-table-head,.topic-row{grid-template-columns:1fr 50px 50px 50px 50px;}
+  .th,.topic-name{font-size:12px;}
+  .overview-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo-icon"><i class="ti ti-brain"></i></div>
+  <div>
+    <div class="logo-name">OOPS Tracker</div>
+    <div class="logo-sub">Kunal's Study Plan</div>
+  </div>
+  <div class="topbar-right">
+    <span class="overall-pct" id="overall-pct">0%</span>
+    <div class="progress-ring">
+      <svg viewBox="0 0 36 36" width="36" height="36">
+        <circle class="ring-bg" cx="18" cy="18" r="15.5"/>
+        <circle class="ring-fill" cx="18" cy="18" r="15.5" id="ring-fill" stroke-dasharray="97.4" stroke-dashoffset="97.4"/>
+      </svg>
+      <div class="ring-text" id="ring-text">0%</div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div style="padding-bottom:.5rem">
+      <div class="sid-label" style="padding-top:.75rem">Overview</div>
+      <button class="sid-item" id="sid-overview" onclick="showOverview()">
+        <div class="sid-bar"></div>
+        <i class="ti ti-layout-grid" aria-hidden="true"></i>
+        <span style="flex:1;text-align:left">All Lectures</span>
+        <span class="sid-progress" id="sid-all-pct">0%</span>
+      </button>
+    </div>
+    <div class="sid-label" style="padding-top:.5rem">Lectures</div>
+    <div id="sidebar-lectures"></div>
+  </aside>
+
+  <main class="main" id="main-content"></main>
+</div>
+
+<script>
+const STAGES=['learn','revise','revisit','teach'];
+const SL={learn:'Learn',revise:'Revise',revisit:'Revisit',teach:'Teach'};
+const LECTURES=[
+  {id:1,title:'OOP Basics',topics:['OOP Introduction','Java Classes','Example of a Class','Java Objects','Class vs Object','Properties of Object','Objects Introduction','How to access instance variables?','How to create objects?','Dynamic Memory Allocation','How to manipulate objects?','Java Constructors','By Default Constructor','Creating Constructors','this keyword','Constructor Overloading','Calling a constructor from another constructor',"Why we don't use new for primitive data types?",'Memory Allocation of new','Wrapper Classes','final keyword','Garbage Collection']},
+  {id:2,title:'Packages & Static',topics:['Introduction','Packages example','Java Packages','import statement','Static elements example','static in Java','Static variable meaning','Non-static member inside a static','Static member inside a non-static','this keyword inside static','Initialisation of static variables','Inner Classes','Internal working of some statements','Singleton Class','Outro']},
+  {id:3,title:'Inheritance & Polymorphism',topics:['Introduction','Principles of OOP','Inheritance','Example: Box','Explanation','private keyword','super keyword','Single Inheritance','Multiple Inheritance','Hierarchical Inheritance','Hybrid Inheritance','Polymorphism','Example: Shapes','Types of Polymorphism','Static Polymorphism','Overloading','Dynamic Polymorphism','Overriding','How Overriding Works?','How Java determines which method to run?','final keyword','Can we override static methods?','Encapsulation','Abstraction','Encapsulation vs Abstraction','Example','Data Hiding','Outro']},
+  {id:4,title:'Modifiers & Object Class',topics:['Introduction','Example: private, public and protected modifiers','Rules for modifiers','When to use which modifier?','Important point for protected modifier','More about Packages','In-built Packages','lang package','io package','util package','applet package','awt package','net package','Object Class','Object Methods','hashCode Method','equals Method','instanceof Operator','getClass Method','Outro']},
+  {id:5,title:'Abstract Classes & Interfaces',topics:['Introduction','Multiple Inheritance Problem','Abstract Classes','Example of Abstract Classes','Abstract Constructors','Object of an Abstract Class','Abstract Static Methods','Static Methods in Abstract Classes','final Keyword in Abstract Class','Multiple Inheritance using Abstract Classes','Interfaces','Example of Interfaces','Variable of Interface Type','Separate Classes in Same Interface','Extending Interfaces','Annotations','Important point regarding Static Interface methods','Nested Interfaces','Outro']},
+  {id:6,title:'Generics & Exception Handling',topics:['Introduction','Custom ArrayList','Problem with Custom ArrayList','Custom ArrayList using Generics','Working with Generics','Using Java Wildcards','Comparison Objects','Lambda Functions','Exception Handling','Exception Handling Keywords','Creating Custom Exception','Object Cloning','Shallow and Deep Copy','Explanation of Shallow Copying','Explanation of Deep Copying','Outro']},
+  {id:7,title:'Collections & Enums',topics:['Introduction','Collections Framework','Need of Collection Framework in Java','Understanding Collection Framework','Vector Class','Vector Synchronisation','Vector Code Example','Enums in Java','Enum Inheritance','Outro']}
+];
+
+const KEY='oops_kunal_v2';
+let state={};
+let view='overview';
+
+function loadState(){
+  try{state=JSON.parse(localStorage.getItem(KEY))||{};}catch{state={};}
+  LECTURES.forEach(lec=>{
+    if(!state[lec.id])state[lec.id]={};
+    lec.topics.forEach((_,ti)=>{
+      if(!state[lec.id][ti])state[lec.id][ti]={learn:false,revise:false,revisit:false,teach:false};
+    });
+  });
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+
+function prog(lid,s){
+  const lec=LECTURES.find(l=>l.id===lid);
+  const done=lec.topics.filter((_,ti)=>state[lid][ti][s]).length;
+  return{done,total:lec.topics.length,pct:lec.topics.length?Math.round(done/lec.topics.length*100):0};
+}
+function lecPct(lid){
+  let d=0,t=0;STAGES.forEach(s=>{const p=prog(lid,s);d+=p.done;t+=p.total;});
+  return t?Math.round(d/t*100):0;
+}
+function overallPct(){
+  let d=0,t=0;LECTURES.forEach(lec=>STAGES.forEach(s=>{const p=prog(lec.id,s);d+=p.done;t+=p.total;}));
+  return t?Math.round(d/t*100):0;
+}
+function toggle(lid,ti,s){state[lid][ti][s]=!state[lid][ti][s];save();renderAll();}
+function markAll(lid,s,val){
+  LECTURES.find(l=>l.id===lid).topics.forEach((_,ti)=>{state[lid][ti][s]=val;});
+  save();renderAll();
+}
+
+function renderAll(){
+  const pct=overallPct();
+  document.getElementById('overall-pct').textContent=pct+'%';
+  document.getElementById('ring-text').textContent=pct+'%';
+  document.getElementById('ring-fill').style.strokeDashoffset=97.4-(97.4*pct/100);
+  document.getElementById('sid-all-pct').textContent=pct+'%';
+  document.getElementById('sid-overview').className='sid-item'+(view==='overview'?' active':'');
+  document.getElementById('sidebar-lectures').innerHTML=LECTURES.map(lec=>`
+    <button class="sid-item${view===lec.id?' active':''}" onclick="showDetail(${lec.id})">
+      <div class="sid-bar"></div>
+      <i class="ti ti-file-text" aria-hidden="true"></i>
+      <span style="flex:1;text-align:left">OOPS ${lec.id}</span>
+      <span class="sid-progress">${lecPct(lec.id)}%</span>
+    </button>`).join('');
+  if(view==='overview') renderOverview();
+  else renderDetail(view);
+}
+
+function renderOverview(){
+  let td=0,tt=0;
+  LECTURES.forEach(lec=>STAGES.forEach(s=>{const p=prog(lec.id,s);td+=p.done;tt+=p.total;}));
+  const st={};STAGES.forEach(s=>{let d=0,t=0;LECTURES.forEach(lec=>{const p=prog(lec.id,s);d+=p.done;t+=p.total;});st[s]={done:d,total:t};});
+
+  const stats=`<div class="stats-row">
+    <div class="stat-card"><div class="stat-num">${tt}</div><div class="stat-label">Total tasks</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)">${td}</div><div class="stat-label">Completed</div></div>
+    ${STAGES.map(s=>`<div class="stat-card"><div class="stat-num stat-${s}">${st[s].done}/${st[s].total}</div><div class="stat-label">${SL[s]}</div></div>`).join('')}
+  </div>`;
+
+  const cards=`<div class="overview-grid">${LECTURES.map(lec=>{
+    const pct=lecPct(lec.id);
+    return`<div class="lecture-card" onclick="showDetail(${lec.id})">
+      <div class="lc-header">
+        <div class="lc-num">${lec.id}</div>
+        <div class="lc-title">OOPS ${lec.id}: ${lec.title}</div>
+        <div class="lc-pct">${pct}%</div>
+      </div>
+      <div class="stage-bars">${STAGES.map(s=>{const p=prog(lec.id,s);return`<div class="stage-bar-wrap">
+        <div class="stage-name">${s}</div>
+        <div class="stage-track"><div class="stage-fill fill-${s}" style="width:${p.pct}%"></div></div>
+      </div>`;}).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
+
+  document.getElementById('main-content').innerHTML=stats+cards;
+}
+
+function renderDetail(lid){
+  const lec=LECTURES.find(l=>l.id===lid);
+  const hdr=`<div class="detail-header">
+    <button class="back-btn" onclick="showOverview()"><i class="ti ti-arrow-left"></i> Back</button>
+    <div>
+      <div class="detail-title">OOPS ${lec.id}: ${lec.title}</div>
+      <div class="detail-sub">${lec.topics.length} topics &middot; ${lecPct(lid)}% complete</div>
+    </div>
+  </div>`;
+
+  const stats=`<div class="stats-row">${STAGES.map(s=>{const p=prog(lid,s);return`<div class="stat-card"><div class="stat-num stat-${s}">${p.done}/${p.total}</div><div class="stat-label">${SL[s]}</div></div>`;}).join('')}</div>`;
+
+  const markAll_html=`<div class="mark-all-row">${STAGES.map(s=>{const p=prog(lid,s);const all=p.done===p.total;return`<button class="mark-btn ${s}" onclick="markAll(${lid},'${s}',${!all})">${all?'✓ Unmark':'◻ Mark all'} ${SL[s]}</button>`;}).join('')}</div>`;
+
+  const thead=`<div class="topics-table-head">
+    <div class="th">Topic</div>
+    ${STAGES.map(s=>`<div class="th" style="color:var(--${s})">${SL[s]}</div>`).join('')}
+  </div>`;
+
+  const rows=lec.topics.map((topic,ti)=>`<div class="topic-row">
+    <div class="topic-name">${topic}</div>
+    ${STAGES.map(s=>{const chk=state[lid][ti][s];return`<div class="stage-cell">
+      <div class="check-box${chk?' checked-'+s:''}"
+        onclick="toggle(${lid},${ti},'${s}')"
+        role="checkbox" aria-checked="${chk}"
+        tabindex="0" onkeydown="if(event.key===' '){event.preventDefault();toggle(${lid},${ti},'${s}')}">
+        ${chk?'<i class="ti ti-check" style="font-size:12px"></i>':''}
+      </div>
+    </div>`;}).join('')}
+  </div>`).join('');
+
+  document.getElementById('main-content').innerHTML=hdr+stats+markAll_html+`<div class="topics-table">${thead}${rows}</div>`;
+}
+
+function showOverview(){view='overview';renderAll();}
+function showDetail(lid){view=lid;renderAll();window.scrollTo(0,0);}
+
+loadState();renderAll();
+</script>
+</body>
+</html>
